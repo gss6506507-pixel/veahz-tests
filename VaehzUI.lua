@@ -18,6 +18,9 @@ local Theme = {
 	SubText    = Color3.fromRGB(175, 175, 175),
 	Warning    = Color3.fromRGB(255, 190, 70),
 	Accent     = Color3.fromRGB(100, 160, 255),
+	BackgroundImage = nil,
+	BackgroundImageTransparency = 1,
+	BackgroundImageEnabled = true,
 }
 
 local activeThemeName = "Default"
@@ -87,7 +90,8 @@ local ThemePresets = {
 		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(140, 150, 165),
 	},
 	AMOLED = {
-		Background = Color3.fromRGB(0, 0, 0), Secondary = Color3.fromRGB(28, 28, 28),
+		Background = Color3.fromRGB(0, 0, 0), BackgroundImage = "rbxassetid://134736124666311", BackgroundImageTransparency = 0,
+		Secondary = Color3.fromRGB(28, 28, 28),
 		Element = Color3.fromRGB(10, 10, 10), ElementHover = Color3.fromRGB(22, 22, 22),
 		Off = Color3.fromRGB(30, 30, 30), Stroke = Color3.fromRGB(20, 20, 20),
 		Text = Color3.fromRGB(255, 255, 255), SubText = Color3.fromRGB(150, 150, 150),
@@ -101,7 +105,8 @@ local ThemePresets = {
 		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(150, 150, 150),
 	},
 	["Blood Red"] = {
-		Background = Color3.fromRGB(35, 8, 10), Secondary = Color3.fromRGB(145, 15, 25),
+		Background = Color3.fromRGB(35, 8, 10), BackgroundImage = "rbxassetid://121343473918667", BackgroundImageTransparency = 0.15,
+		Secondary = Color3.fromRGB(145, 15, 25),
 		Element = Color3.fromRGB(130, 12, 22), ElementHover = Color3.fromRGB(180, 10, 20),
 		Off = Color3.fromRGB(180, 10, 20), Stroke = Color3.fromRGB(150, 18, 28),
 		Text = Color3.fromRGB(255, 230, 230), SubText = Color3.fromRGB(210, 175, 178),
@@ -171,7 +176,8 @@ local ThemePresets = {
 		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(15, 82, 186),
 	},
 	Crimson = {
-		Background = Color3.fromRGB(8, 6, 10), Secondary = Color3.fromRGB(16, 10, 16),
+		Background = Color3.fromRGB(8, 6, 10), BackgroundImage = "rbxassetid://112940629596112", BackgroundImageTransparency = 0.15,
+		Secondary = Color3.fromRGB(16, 10, 16),
 		Element = Color3.fromRGB(14, 8, 14), ElementHover = Color3.fromRGB(50, 12, 22),
 		Off = Color3.fromRGB(40, 10, 18), Stroke = Color3.fromRGB(100, 10, 25),
 		Text = Color3.fromRGB(255, 235, 240), SubText = Color3.fromRGB(180, 100, 115),
@@ -219,6 +225,17 @@ local function normalizeImageAsset(value)
 		return value
 	end
 	return nil
+end
+
+local function normalizeWindowSize(value, fallback)
+	if typeof(value) == "Vector2" then return value end
+	if typeof(value) == "UDim2" then return Vector2.new(value.X.Offset, value.Y.Offset) end
+	if type(value) == "table" then
+		local x = tonumber(value.X or value.Width or value[1])
+		local y = tonumber(value.Y or value.Height or value[2])
+		if x and y then return Vector2.new(x, y) end
+	end
+	return fallback
 end
 
 local BUILDER_ICONS = "rbxasset://LuaPackages/Packages/_Index/BuilderIcons/BuilderIcons/BuilderIcons.json"
@@ -391,7 +408,7 @@ local function applyThemeColors(previous)
 			for _, key in keys do
 				if inst.Color == previous[key] then inst.Color = Theme[key] end
 			end
-		elseif inst:IsA("GuiObject") then
+		elseif inst:IsA("GuiObject") and inst.Name ~= "ThemeBackground" then
 			for _, property in { "BackgroundColor3", "TextColor3", "ImageColor3" } do
 				local ok, current = pcall(function() return inst[property] end)
 				if ok and current then
@@ -407,12 +424,26 @@ local function applyThemeColors(previous)
 	end
 end
 
+local function applyThemeBackgrounds()
+	for _, inst in ScreenGui:GetDescendants() do
+		if inst:IsA("ImageLabel") and inst.Name == "ThemeBackground" then
+			inst.Image = Theme.BackgroundImage or ""
+			inst.ImageTransparency = Theme.BackgroundImageEnabled and (Theme.BackgroundImageTransparency or 1) or 1
+		end
+	end
+end
+
 local function setTheme(name)
 	local selectedName = ThemePresets[name] and name or "Default"
 	local previous = copyTheme()
+	local imagesEnabled = Theme.BackgroundImageEnabled ~= false
+	Theme.BackgroundImage = nil
+	Theme.BackgroundImageTransparency = 1
+	Theme.BackgroundImageEnabled = imagesEnabled
 	for key, value in ThemePresets[selectedName] do Theme[key] = value end
 	activeThemeName = selectedName
 	applyThemeColors(previous)
+	applyThemeBackgrounds()
 	return selectedName
 end
 
@@ -1205,14 +1236,20 @@ function Library:CreateWindow(cfg)
 	if cfg.Theme then setTheme(cfg.Theme) end
 	if cfg.Accent then Theme.Accent = cfg.Accent end
 	if cfg.Background then setThemeColor("Background", cfg.Background) end
+	if cfg.BackgroundImage ~= nil then Theme.BackgroundImage = normalizeImageAsset(cfg.BackgroundImage) end
+	if cfg.BackgroundImageTransparency ~= nil then Theme.BackgroundImageTransparency = math.clamp(tonumber(cfg.BackgroundImageTransparency) or 1, 0, 1) end
+	if cfg.BackgroundImages ~= nil then Theme.BackgroundImageEnabled = cfg.BackgroundImages == true end
 
 	local Window = { Tabs = {}, _current = nil }
+	local windowSize = normalizeWindowSize(cfg.Size, Vector2.new(532, 410))
+	windowSize = Vector2.new(math.clamp(windowSize.X, 470, 2048), math.clamp(windowSize.Y, 380, 2048))
+	local minimized = false
 
 	local BG = create("CanvasGroup", {
 		Name = "Window",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
-		Size = UDim2.fromOffset(532, 410),
+		Size = UDim2.fromOffset(windowSize.X, windowSize.Y),
 		BackgroundColor3 = Theme.Background,
 		BackgroundTransparency = 0.05,
 		BorderSizePixel = 0,
@@ -1221,6 +1258,15 @@ function Library:CreateWindow(cfg)
 	corner(BG, 6)
 	stroke(BG, Theme.Stroke, 0.5)
 	addShadow(BG, 20, 0.5)
+
+	local BackgroundImage = create("ImageLabel", {
+		Name = "ThemeBackground", Image = Theme.BackgroundImage or "",
+		ImageTransparency = Theme.BackgroundImageEnabled and (Theme.BackgroundImageTransparency or 1) or 1,
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1),
+		Position = UDim2.fromScale(0, 0), ScaleType = Enum.ScaleType.Crop,
+		ZIndex = 0, Parent = BG,
+	})
+	corner(BackgroundImage, 6)
 
 	local ToggleBtn = create("TextButton", {
 		Name = "GrossHubToggle",
@@ -1361,6 +1407,57 @@ function Library:CreateWindow(cfg)
 
 	makeDraggable(BG, TopBar)
 
+	local function applyWindowSize(value, animate)
+		local nextSize = normalizeWindowSize(value, windowSize)
+		windowSize = Vector2.new(math.clamp(nextSize.X, 470, 2048), math.clamp(nextSize.Y, 380, 2048))
+		local target = UDim2.fromOffset(windowSize.X, minimized and 45 or windowSize.Y)
+		if animate then tween(BG, TI, { Size = target }) else BG.Size = target end
+	end
+	function Window:SetSize(value, animate)
+		applyWindowSize(value, animate == true)
+	end
+	function Window:GetSize() return windowSize end
+
+	local ResizeHandle = create("TextButton", {
+		Name = "ResizeHandle", Text = "", AutoButtonColor = false,
+		BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -2, 1, -2), Size = UDim2.fromOffset(22, 22),
+		ZIndex = 6, Parent = BG,
+	})
+	local ResizeIcon = create("ImageLabel", {
+		Name = "ResizeIcon", Image = "rbxassetid://10734898934", ImageTransparency = 0.1,
+		BackgroundTransparency = 1, ImageColor3 = Theme.SubText, AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -1, 1, -1), Size = UDim2.fromOffset(16, 16),
+		ZIndex = 7, Parent = ResizeHandle,
+	})
+	local resizing = false
+	local resizeStart
+	local resizeOrigin
+	ResizeHandle.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			resizing = true
+			resizeStart = Vector2.new(input.Position.X, input.Position.Y)
+			resizeOrigin = windowSize
+		end
+	end)
+	ResizeHandle.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			resizing = false
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if not resizing then return end
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			local currentPosition = Vector2.new(input.Position.X, input.Position.Y)
+			applyWindowSize(resizeOrigin + (currentPosition - resizeStart), false)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			resizing = false
+		end
+	end)
+
 	CloseBtn.Activated:Connect(function()
 		if libraryKeyConnection then libraryKeyConnection:Disconnect() end
 		tween(BG, TI, { GroupTransparency = 1, Size = UDim2.fromOffset(BG.AbsoluteSize.X, 0) })
@@ -1368,11 +1465,10 @@ function Library:CreateWindow(cfg)
 		ScreenGui:Destroy()
 	end)
 
-	local minimized = false
 	MinBtn.Activated:Connect(function()
 		minimized = not minimized
 		Body.Visible = not minimized
-		tween(BG, TI, { Size = UDim2.fromOffset(532, minimized and 45 or 410) })
+		tween(BG, TI, { Size = UDim2.fromOffset(windowSize.X, minimized and 45 or windowSize.Y) })
 	end)
 
 	function Window:SetTheme(name)
@@ -1387,6 +1483,17 @@ function Library:CreateWindow(cfg)
 		if self._settingsBackground then self._settingsBackground:Set(Theme.Background) end
 	end
 	function Window:GetBackgroundColor() return Theme.Background end
+	function Window:SetBackgroundImage(value, transparency)
+		Theme.BackgroundImage = normalizeImageAsset(value)
+		if transparency ~= nil then Theme.BackgroundImageTransparency = math.clamp(tonumber(transparency) or 1, 0, 1) end
+		applyThemeBackgrounds()
+	end
+	function Window:GetBackgroundImage() return Theme.BackgroundImage end
+	function Window:SetBackgroundImagesEnabled(value)
+		Theme.BackgroundImageEnabled = value == true
+		applyThemeBackgrounds()
+	end
+	function Window:GetBackgroundImagesEnabled() return Theme.BackgroundImageEnabled end
 	function Window:SetLibraryKeybind(value)
 		if self._libraryKeybind then
 			self._libraryKeybind:SetKeybind(value)
@@ -1550,7 +1657,7 @@ function Library:CreateWindow(cfg)
 	end
 
 	local SettingsTab = Window:CreateTab({ Name = "Settings", Icon = "gear" })
-	SettingsTab:CreateLabel("Configure o visual e o atalho global da biblioteca.")
+	SettingsTab:CreateLabel("Configure o visual, o tamanho e o atalho global da biblioteca.")
 	Window._themeDropdown = SettingsTab:CreateDropdown({
 		Name = "Theme",
 		Options = {
@@ -1570,6 +1677,19 @@ function Library:CreateWindow(cfg)
 		Callback = function(color) setThemeColor("Background", color) end,
 	})
 	Window._settingsBackground = backgroundPicker
+	SettingsTab:CreateToggle({
+		Name = "Theme Background Image",
+		Default = Theme.BackgroundImageEnabled,
+		Callback = function(value) Window:SetBackgroundImagesEnabled(value) end,
+	})
+	SettingsTab:CreateSlider({
+		Name = "Window Width", Min = 470, Max = 2048, Default = windowSize.X, Increment = 1,
+		Callback = function(value) Window:SetSize(Vector2.new(value, windowSize.Y), true) end,
+	})
+	SettingsTab:CreateSlider({
+		Name = "Window Height", Min = 380, Max = 2048, Default = windowSize.Y, Increment = 1,
+		Callback = function(value) Window:SetSize(Vector2.new(windowSize.X, value), true) end,
+	})
 	Window._libraryKeybind = SettingsTab:CreateKeybind({
 		Name = "Library Keybind",
 		Keybind = libraryKeyCode,

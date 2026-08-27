@@ -51,7 +51,144 @@ local ThemePresets = {
 		Text = Color3.fromRGB(255, 255, 255), SubText = Color3.fromRGB(174, 207, 187),
 		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(85, 214, 137),
 	},
+	NeonBlue = {
+		Background = Color3.fromRGB(10, 14, 28), Secondary = Color3.fromRGB(15, 22, 48),
+		Element = Color3.fromRGB(12, 18, 40), ElementHover = Color3.fromRGB(20, 36, 80),
+		Off = Color3.fromRGB(20, 30, 70), Stroke = Color3.fromRGB(0, 80, 160),
+		Text = Color3.fromRGB(230, 245, 255), SubText = Color3.fromRGB(120, 170, 220),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(0, 180, 255),
+	},
+	EmeraldDark = {
+		Background = Color3.fromRGB(8, 20, 14), Secondary = Color3.fromRGB(10, 28, 18),
+		Element = Color3.fromRGB(8, 22, 14), ElementHover = Color3.fromRGB(14, 42, 26),
+		Off = Color3.fromRGB(14, 40, 24), Stroke = Color3.fromRGB(0, 110, 55),
+		Text = Color3.fromRGB(220, 255, 235), SubText = Color3.fromRGB(120, 200, 155),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(0, 220, 120),
+	},
+	Sunset = {
+		Background = Color3.fromRGB(28, 16, 12), Secondary = Color3.fromRGB(36, 22, 16),
+		Element = Color3.fromRGB(30, 18, 13), ElementHover = Color3.fromRGB(56, 34, 24),
+		Off = Color3.fromRGB(50, 30, 20), Stroke = Color3.fromRGB(160, 70, 25),
+		Text = Color3.fromRGB(255, 240, 230), SubText = Color3.fromRGB(220, 170, 145),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(255, 110, 50),
+	},
+	SlateStatic = {
+		Background = Color3.fromRGB(22, 24, 28), Secondary = Color3.fromRGB(28, 30, 35),
+		Element = Color3.fromRGB(24, 26, 30), ElementHover = Color3.fromRGB(34, 37, 42),
+		Off = Color3.fromRGB(40, 43, 48), Stroke = Color3.fromRGB(60, 64, 72),
+		Text = Color3.fromRGB(235, 237, 240), SubText = Color3.fromRGB(150, 155, 165),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(140, 150, 165),
+	},
+	SlateAnimated = {
+		Background = Color3.fromRGB(22, 24, 28), Secondary = Color3.fromRGB(28, 30, 35),
+		Element = Color3.fromRGB(24, 26, 30), ElementHover = Color3.fromRGB(34, 37, 42),
+		Off = Color3.fromRGB(40, 43, 48), Stroke = Color3.fromRGB(60, 64, 72),
+		Text = Color3.fromRGB(235, 237, 240), SubText = Color3.fromRGB(150, 155, 165),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(140, 150, 165),
+	},
+	AMOLED = {
+		Background = Color3.fromRGB(0, 0, 0), Secondary = Color3.fromRGB(28, 28, 28),
+		Element = Color3.fromRGB(10, 10, 10), ElementHover = Color3.fromRGB(22, 22, 22),
+		Off = Color3.fromRGB(30, 30, 30), Stroke = Color3.fromRGB(20, 20, 20),
+		Text = Color3.fromRGB(255, 255, 255), SubText = Color3.fromRGB(150, 150, 150),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(255, 255, 255),
+	},
+	["Ash Gray"] = {
+		Background = Color3.fromRGB(60, 60, 60), Secondary = Color3.fromRGB(120, 120, 120),
+		Element = Color3.fromRGB(120, 120, 120), ElementHover = Color3.fromRGB(150, 150, 150),
+		Off = Color3.fromRGB(120, 120, 120), Stroke = Color3.fromRGB(90, 90, 90),
+		Text = Color3.fromRGB(240, 240, 240), SubText = Color3.fromRGB(170, 170, 170),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(150, 150, 150),
+	},
+	["Blood Red"] = {
+		Background = Color3.fromRGB(35, 8, 10), Secondary = Color3.fromRGB(145, 15, 25),
+		Element = Color3.fromRGB(130, 12, 22), ElementHover = Color3.fromRGB(180, 10, 20),
+		Off = Color3.fromRGB(180, 10, 20), Stroke = Color3.fromRGB(150, 18, 28),
+		Text = Color3.fromRGB(255, 230, 230), SubText = Color3.fromRGB(210, 175, 178),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(180, 10, 20),
+	},
+	Charcoal = {
+		Background = Color3.fromRGB(20, 20, 20), Secondary = Color3.fromRGB(40, 40, 40),
+		Element = Color3.fromRGB(35, 35, 35), ElementHover = Color3.fromRGB(90, 160, 255),
+		Off = Color3.fromRGB(90, 160, 255), Stroke = Color3.fromRGB(60, 60, 60),
+		Text = Color3.fromRGB(240, 240, 240), SubText = Color3.fromRGB(170, 170, 170),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(102, 102, 102),
+	},
+	["Deep Ocean"] = {
+		Background = Color3.fromRGB(15, 30, 45), Secondary = Color3.fromRGB(0, 100, 150),
+		Element = Color3.fromRGB(0, 90, 135), ElementHover = Color3.fromRGB(0, 150, 200),
+		Off = Color3.fromRGB(0, 150, 200), Stroke = Color3.fromRGB(0, 100, 150),
+		Text = Color3.fromRGB(240, 248, 255), SubText = Color3.fromRGB(180, 210, 230),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(0, 150, 200),
+	},
+	["Galaxy Purple"] = {
+		Background = Color3.fromRGB(12, 5, 25), Secondary = Color3.fromRGB(125, 45, 190),
+		Element = Color3.fromRGB(112, 40, 170), ElementHover = Color3.fromRGB(160, 60, 220),
+		Off = Color3.fromRGB(160, 60, 220), Stroke = Color3.fromRGB(120, 40, 185),
+		Text = Color3.fromRGB(242, 232, 255), SubText = Color3.fromRGB(200, 178, 228),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(160, 60, 220),
+	},
+	["Midnight Blue"] = {
+		Background = Color3.fromRGB(10, 8, 25), Secondary = Color3.fromRGB(60, 45, 140),
+		Element = Color3.fromRGB(55, 40, 125), ElementHover = Color3.fromRGB(100, 80, 200),
+		Off = Color3.fromRGB(100, 80, 200), Stroke = Color3.fromRGB(60, 45, 140),
+		Text = Color3.fromRGB(220, 220, 255), SubText = Color3.fromRGB(170, 170, 210),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(100, 80, 200),
+	},
+	["Neon Cyber"] = {
+		Background = Color3.fromRGB(5, 10, 5), Secondary = Color3.fromRGB(57, 255, 20),
+		Element = Color3.fromRGB(10, 22, 10), ElementHover = Color3.fromRGB(15, 40, 15),
+		Off = Color3.fromRGB(57, 255, 20), Stroke = Color3.fromRGB(40, 200, 20),
+		Text = Color3.fromRGB(200, 255, 190), SubText = Color3.fromRGB(80, 200, 60),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(57, 255, 20),
+	},
+	["Neon Purple"] = {
+		Background = Color3.fromRGB(5, 0, 15), Secondary = Color3.fromRGB(130, 0, 230),
+		Element = Color3.fromRGB(120, 0, 210), ElementHover = Color3.fromRGB(150, 0, 255),
+		Off = Color3.fromRGB(180, 0, 255), Stroke = Color3.fromRGB(140, 0, 255),
+		Text = Color3.fromRGB(252, 245, 255), SubText = Color3.fromRGB(210, 185, 255),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(180, 0, 255),
+	},
+	["Pearl White"] = {
+		Background = Color3.fromRGB(240, 240, 240), Secondary = Color3.fromRGB(230, 230, 230),
+		Element = Color3.fromRGB(220, 220, 220), ElementHover = Color3.fromRGB(60, 160, 255),
+		Off = Color3.fromRGB(60, 160, 255), Stroke = Color3.fromRGB(200, 200, 200),
+		Text = Color3.fromRGB(20, 20, 20), SubText = Color3.fromRGB(90, 90, 90),
+		Warning = Color3.fromRGB(255, 140, 30), Accent = Color3.fromRGB(214, 214, 214),
+	},
+	RGB = {
+		Background = Color3.fromRGB(8, 8, 14), Secondary = Color3.fromRGB(0, 200, 160),
+		Element = Color3.fromRGB(20, 20, 35), ElementHover = Color3.fromRGB(0, 50, 40),
+		Off = Color3.fromRGB(0, 180, 140), Stroke = Color3.fromRGB(0, 200, 160),
+		Text = Color3.fromRGB(220, 255, 245), SubText = Color3.fromRGB(100, 220, 190),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(0, 255, 180),
+	},
+	["Royal Blue"] = {
+		Background = Color3.fromRGB(10, 25, 50), Secondary = Color3.fromRGB(10, 65, 150),
+		Element = Color3.fromRGB(9, 58, 135), ElementHover = Color3.fromRGB(15, 82, 186),
+		Off = Color3.fromRGB(15, 82, 186), Stroke = Color3.fromRGB(10, 65, 150),
+		Text = Color3.fromRGB(220, 235, 255), SubText = Color3.fromRGB(170, 190, 220),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(15, 82, 186),
+	},
+	Crimson = {
+		Background = Color3.fromRGB(8, 6, 10), Secondary = Color3.fromRGB(16, 10, 16),
+		Element = Color3.fromRGB(14, 8, 14), ElementHover = Color3.fromRGB(50, 12, 22),
+		Off = Color3.fromRGB(40, 10, 18), Stroke = Color3.fromRGB(100, 10, 25),
+		Text = Color3.fromRGB(255, 235, 240), SubText = Color3.fromRGB(180, 100, 115),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(220, 30, 60),
+	},
 }
+
+ThemePresets.Amoled = ThemePresets.AMOLED
+ThemePresets.Rgb = ThemePresets.RGB
+ThemePresets.Midnight = ThemePresets["Midnight Blue"]
+ThemePresets.Cyanic = ThemePresets["Deep Ocean"]
+ThemePresets["Amber Glow"] = ThemePresets.Sunset
+ThemePresets["Deep Violet"] = ThemePresets.Purple
+ThemePresets.Orange = ThemePresets.Sunset
+ThemePresets["Cosmic Violet"] = ThemePresets["Galaxy Purple"]
+ThemePresets["Cotton Candy"] = ThemePresets["Neon Purple"]
+ThemePresets["Arctic Frost"] = ThemePresets["Pearl White"]
 
 local function normalizeKeyCode(value)
 	if typeof(value) == "EnumItem" and value.EnumType == Enum.KeyCode and value ~= Enum.KeyCode.Unknown then
@@ -73,6 +210,15 @@ local function formatKeyCode(value)
 		Backspace = "BACK", Return = "ENTER",
 	}
 	return aliases[value.Name] or string.upper(value.Name)
+end
+
+local function normalizeImageAsset(value)
+	if type(value) == "number" then return "rbxassetid://" .. tostring(value) end
+	if type(value) == "string" and value ~= "" then
+		if string.match(value, "^%d+$") then return "rbxassetid://" .. value end
+		return value
+	end
+	return nil
 end
 
 local BUILDER_ICONS = "rbxasset://LuaPackages/Packages/_Index/BuilderIcons/BuilderIcons/BuilderIcons.json"
@@ -1254,6 +1400,7 @@ function Library:CreateWindow(cfg)
 		tcfg = tcfg or {}
 		local tabName = tcfg.Name or "Tab"
 		local tabIcon = tcfg.Icon or "folder"
+		local tabImage = normalizeImageAsset(tcfg.Image or tcfg.Decal or tcfg.ImageId)
 
 		local Tab = { SubTabs = {}, _currentSub = nil }
 
@@ -1293,11 +1440,22 @@ function Library:CreateWindow(cfg)
 		ic.AnchorPoint = Vector2.new(0, 0.5)
 		ic.Position = UDim2.new(0, 8, 0.5, 0)
 		ic.Parent = btn
+		local tabImageLabel
+		if tabImage then
+			tabImageLabel = create("ImageLabel", {
+				Name = "TabImage", Image = tabImage, BackgroundTransparency = 1,
+				ImageColor3 = Theme.SubText, AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 8, 0.5, 0), Size = UDim2.fromOffset(18, 18),
+				ZIndex = 2, Parent = btn,
+			})
+			ic.Visible = false
+		end
+		local nameOffset = tabImage and 34 or 32
 		local nameLbl = create("TextLabel", {
 			BackgroundTransparency = 1, Text = tabName, FontFace = FONT_MAIN,
 			TextColor3 = Theme.SubText, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
-			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 32, 0.5, 0),
-			Size = UDim2.new(1, -40, 1, 0), Parent = btn,
+			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, nameOffset, 0.5, 0),
+			Size = UDim2.new(1, -nameOffset - 8, 1, 0), Parent = btn,
 		})
 
 		local function select()
@@ -1306,13 +1464,15 @@ function Library:CreateWindow(cfg)
 				local cur = Window._current
 				cur._wrap.Visible = false
 				tween(cur._btn, TI, { BackgroundTransparency = 1 })
-				tween(cur._icon, TI, { TextColor3 = Theme.SubText })
-				tween(cur._name, TI, { TextColor3 = Theme.SubText })
+					tween(cur._icon, TI, { TextColor3 = Theme.SubText })
+					if cur._image then tween(cur._image, TI, { ImageColor3 = Theme.SubText }) end
+					tween(cur._name, TI, { TextColor3 = Theme.SubText })
 			end
 			Window._current = Tab
 			pageWrap.Visible = true
 			tween(btn, TI, { BackgroundTransparency = 0.6 })
 			tween(ic, TI, { TextColor3 = Theme.Accent })
+			if tabImageLabel then tween(tabImageLabel, TI, { ImageColor3 = Theme.Accent }) end
 			tween(nameLbl, TI, { TextColor3 = Theme.Text })
 		end
 
@@ -1320,7 +1480,7 @@ function Library:CreateWindow(cfg)
 		btn.MouseLeave:Connect(function() if not pageWrap.Visible then tween(btn, TI, { BackgroundTransparency = 1 }) end end)
 		btn.Activated:Connect(select)
 
-		Tab._btn, Tab._icon, Tab._name, Tab._wrap = btn, ic, nameLbl, pageWrap
+			Tab._btn, Tab._icon, Tab._image, Tab._name, Tab._wrap = btn, ic, tabImageLabel, nameLbl, pageWrap
 		table.insert(Window.Tabs, Tab)
 		if #Window.Tabs == 1 then select() end
 
@@ -1393,7 +1553,14 @@ function Library:CreateWindow(cfg)
 	SettingsTab:CreateLabel("Configure o visual e o atalho global da biblioteca.")
 	Window._themeDropdown = SettingsTab:CreateDropdown({
 		Name = "Theme",
-		Options = { "Default", "Purple", "Red", "Green" },
+		Options = {
+			"Default", "Purple", "Red", "Green", "NeonBlue", "EmeraldDark", "Sunset",
+			"SlateStatic", "SlateAnimated", "Crimson", "AMOLED", "Amoled", "Ash Gray",
+			"Blood Red", "Charcoal", "Deep Ocean", "Galaxy Purple", "Midnight Blue",
+			"Neon Cyber", "Neon Purple", "Pearl White", "RGB", "Rgb", "Royal Blue",
+			"Cyanic", "Amber Glow", "Deep Violet", "Orange", "Midnight", "Cosmic Violet",
+			"Cotton Candy", "Arctic Frost",
+		},
 		Default = activeThemeName,
 		Callback = function(name) Window:SetTheme(name) end,
 	})

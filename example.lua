@@ -1,49 +1,38 @@
---[[
-	GROSS HUB - Example Usage Script
-	Demonstrates all components including Sub-Tabs.
-]]
-
 local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/gss6506507-pixel/veahz-tests/refs/heads/main/VaehzUI.lua"))()
 
--- Create Window
 local Window = Library:CreateWindow({
 	Title = "GROSS HUB | Painel de Exemplo",
 	Accent = Color3.fromRGB(100, 160, 255),
+	Theme = "Blood Red",
+	Size = Vector2.new(640, 480),
+	BackgroundImages = true,
+	LibraryKeybind = "RightShift",
 	DiscordInvite = "https://discord.gg/grosshub",
 	DiscordCode = "grosshub",
 })
 
--- Welcome Notification
 Library:Notify({
 	Title = "GROSS HUB",
 	Content = "Carregado com sucesso! Use o botão flutuante para abrir/fechar.",
 	Duration = 4,
 })
 
---------------------------------------------------------------------------------
--- Tab 1: Combat (Demonstrating Sub-Tabs)
---------------------------------------------------------------------------------
 local CombatTab = Window:CreateTab({
 	Name = "Combat",
 	Icon = "swords",
 })
 
--- Sub-Tab: Aimbot
 local AimbotSub = CombatTab:CreateSubTab({ Name = "Aimbot" })
 AimbotSub:CreateToggle({
 	Name = "Enabled",
 	Default = false,
 	Keybind = "F",
-	Callback = function(v) print("Aimbot:", v) end,
-	KeybindCallback = function(key) print("Aimbot keybind:", key and key.Name or "None") end,
 })
 AimbotSub:CreateSlider({
 	Name = "FOV Radius",
 	Min = 0, Max = 800, Default = 100,
-	Callback = function(v) print("FOV:", v) end,
 })
 
--- Sub-Tab: Hitbox
 local HitboxSub = CombatTab:CreateSubTab({ Name = "Hitbox" })
 HitboxSub:CreateToggle({
 	Name = "Extend Hitbox",
@@ -55,9 +44,6 @@ HitboxSub:CreateDropdown({
 	Default = "Head",
 })
 
---------------------------------------------------------------------------------
--- Tab 2: Visuals
---------------------------------------------------------------------------------
 local VisualsTab = Window:CreateTab({
 	Name = "Visuals",
 	Icon = "eye",
@@ -73,9 +59,12 @@ EspSub:CreateColorPicker({
 local WorldSub = VisualsTab:CreateSubTab({ Name = "World" })
 WorldSub:CreateSlider({ Name = "Brightness", Min = 0, Max = 10, Default = 2 })
 
---------------------------------------------------------------------------------
--- Tab 3: Misc (Normal Tab without Sub-Tabs)
---------------------------------------------------------------------------------
+local CustomTab = Window:CreateTab({
+	Name = "Custom",
+	Image = 120694317945692,
+})
+CustomTab:CreateLabel("Esta aba usa uma imagem personalizada ao lado do nome.")
+
 local MiscTab = Window:CreateTab({
 	Name = "Misc",
 	Icon = "box",
@@ -83,7 +72,6 @@ local MiscTab = Window:CreateTab({
 
 MiscTab:CreateButton({
 	Name = "Rejoin Server",
-	Callback = function() print("Rejoining...") end,
 })
 
 MiscTab:CreateTextbox({

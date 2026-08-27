@@ -1,21 +1,12 @@
---[[
-	GROSS HUB UI Library
-	Pro of AI
-]]
-
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 
--- Executor globals (names differ between executors) -----------------
 local setClipboard = setclipboard or toclipboard or writeclipboard or write_clipboard
 	or (syn and syn.write_clipboard) or (Clipboard and Clipboard.set)
 local httpRequest = (syn and syn.request) or (http and http.request) or http_request or request
 
-----------------------------------------------------------------------
--- Theme
-----------------------------------------------------------------------
 local Theme = {
 	Background = Color3.fromRGB(16, 16, 16),
 	Secondary  = Color3.fromRGB(27, 27, 27),
@@ -29,6 +20,61 @@ local Theme = {
 	Accent     = Color3.fromRGB(100, 160, 255),
 }
 
+local activeThemeName = "Default"
+
+local ThemePresets = {
+	Default = {
+		Background = Color3.fromRGB(16, 16, 16), Secondary = Color3.fromRGB(27, 27, 27),
+		Element = Color3.fromRGB(34, 34, 34), ElementHover = Color3.fromRGB(42, 42, 42),
+		Off = Color3.fromRGB(55, 55, 55), Stroke = Color3.fromRGB(171, 171, 171),
+		Text = Color3.fromRGB(255, 255, 255), SubText = Color3.fromRGB(175, 175, 175),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(100, 160, 255),
+	},
+	Purple = {
+		Background = Color3.fromRGB(18, 15, 24), Secondary = Color3.fromRGB(29, 24, 38),
+		Element = Color3.fromRGB(42, 34, 55), ElementHover = Color3.fromRGB(53, 43, 69),
+		Off = Color3.fromRGB(70, 59, 84), Stroke = Color3.fromRGB(180, 163, 201),
+		Text = Color3.fromRGB(255, 255, 255), SubText = Color3.fromRGB(190, 178, 207),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(177, 116, 255),
+	},
+	Red = {
+		Background = Color3.fromRGB(24, 14, 16), Secondary = Color3.fromRGB(40, 23, 26),
+		Element = Color3.fromRGB(55, 29, 33), ElementHover = Color3.fromRGB(72, 37, 42),
+		Off = Color3.fromRGB(86, 53, 57), Stroke = Color3.fromRGB(203, 153, 158),
+		Text = Color3.fromRGB(255, 255, 255), SubText = Color3.fromRGB(207, 177, 180),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(255, 92, 106),
+	},
+	Green = {
+		Background = Color3.fromRGB(13, 22, 18), Secondary = Color3.fromRGB(21, 38, 30),
+		Element = Color3.fromRGB(29, 54, 41), ElementHover = Color3.fromRGB(37, 70, 52),
+		Off = Color3.fromRGB(52, 84, 65), Stroke = Color3.fromRGB(150, 199, 169),
+		Text = Color3.fromRGB(255, 255, 255), SubText = Color3.fromRGB(174, 207, 187),
+		Warning = Color3.fromRGB(255, 190, 70), Accent = Color3.fromRGB(85, 214, 137),
+	},
+}
+
+local function normalizeKeyCode(value)
+	if typeof(value) == "EnumItem" and value.EnumType == Enum.KeyCode and value ~= Enum.KeyCode.Unknown then
+		return value
+	end
+	if type(value) == "string" and value ~= "" then
+		local ok, result = pcall(function() return Enum.KeyCode[value] end)
+		if ok and result and result ~= Enum.KeyCode.Unknown then return result end
+	end
+	return nil
+end
+
+local function formatKeyCode(value)
+	if not value then return "_" end
+	local aliases = {
+		LeftControl = "LCTRL", RightControl = "RCTRL",
+		LeftShift = "LSHIFT", RightShift = "RSHIFT",
+		LeftAlt = "LALT", RightAlt = "RALT",
+		Backspace = "BACK", Return = "ENTER",
+	}
+	return aliases[value.Name] or string.upper(value.Name)
+end
+
 local BUILDER_ICONS = "rbxasset://LuaPackages/Packages/_Index/BuilderIcons/BuilderIcons/BuilderIcons.json"
 local KEYBOARD_IMAGE = "rbxassetid://121332782788896"
 local FONT_TITLE = Font.new("rbxasset://fonts/families/Jura.json", Enum.FontWeight.Bold)
@@ -37,11 +83,8 @@ local FONT_MAIN  = Font.new("rbxasset://fonts/families/Jura.json", Enum.FontWeig
 local TI    = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local TI_S  = TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 
-local STROKE_T = 0.83 -- matches the TopBar stroke
+local STROKE_T = 0.83
 
-----------------------------------------------------------------------
--- Helpers
-----------------------------------------------------------------------
 local function create(class, props, children)
 	local inst = Instance.new(class)
 	for k, v in props do
@@ -176,9 +219,6 @@ local function openDiscordInvite(code)
 	end)
 end
 
-----------------------------------------------------------------------
--- Library root
-----------------------------------------------------------------------
 local Library = {}
 Library.__index = Library
 
@@ -192,7 +232,51 @@ local ScreenGui = create("ScreenGui", {
 pcall(function() if syn and syn.protect_gui then syn.protect_gui(ScreenGui) end end)
 ScreenGui.Parent = getGuiParent()
 
--- Notification stack (bottom-right)
+local function copyTheme()
+	local copy = {}
+	for key, value in Theme do copy[key] = value end
+	return copy
+end
+
+local function applyThemeColors(previous)
+	local keys = { "Background", "Secondary", "Element", "ElementHover", "Off", "Stroke", "Text", "SubText", "Warning", "Accent" }
+	for _, inst in ScreenGui:GetDescendants() do
+		if inst:IsA("UIStroke") then
+			for _, key in keys do
+				if inst.Color == previous[key] then inst.Color = Theme[key] end
+			end
+		elseif inst:IsA("GuiObject") then
+			for _, property in { "BackgroundColor3", "TextColor3", "ImageColor3" } do
+				local ok, current = pcall(function() return inst[property] end)
+				if ok and current then
+					for _, key in keys do
+						if current == previous[key] then
+							pcall(function() inst[property] = Theme[key] end)
+							break
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+local function setTheme(name)
+	local selectedName = ThemePresets[name] and name or "Default"
+	local previous = copyTheme()
+	for key, value in ThemePresets[selectedName] do Theme[key] = value end
+	activeThemeName = selectedName
+	applyThemeColors(previous)
+	return selectedName
+end
+
+local function setThemeColor(name, color)
+	if typeof(color) ~= "Color3" or not Theme[name] then return end
+	local previous = copyTheme()
+	Theme[name] = color
+	applyThemeColors(previous)
+end
+
 local NotifHolder = create("Frame", {
 	Name = "Notifications",
 	BackgroundTransparency = 1,
@@ -274,9 +358,6 @@ function Library:Notify(cfg)
 	end)
 end
 
-----------------------------------------------------------------------
--- Element Factory (Shared by Tabs and SubTabs)
-----------------------------------------------------------------------
 local function attachElements(api, page)
 	api._order = 0
 
@@ -355,30 +436,125 @@ local function attachElements(api, page)
 		return { Instance = btnEl }
 	end
 
+		function api:CreateKeybind(kcfg)
+			kcfg = kcfg or {}
+			local keyCode = normalizeKeyCode(kcfg.Keybind or kcfg.Default)
+			local listening = false
+			local captureConnection
+			local row = newRow(36)
+			create("TextLabel", {
+				BackgroundTransparency = 1, Text = kcfg.Name or "Keybind",
+				FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+				TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.new(1, -112, 1, 0), Parent = row,
+			})
+			local keybindBtn = create("TextButton", {
+				Text = "", AutoButtonColor = false, BackgroundColor3 = Theme.Secondary,
+				BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(88, 26),
+				ZIndex = 3, Parent = row,
+			})
+			corner(keybindBtn, 5)
+			local keyImage = create("ImageLabel", {
+				Name = "KeyboardIcon", Image = kcfg.KeybindImage or KEYBOARD_IMAGE,
+				BackgroundTransparency = 1, ImageColor3 = Theme.SubText,
+				AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4, 0.5, 0),
+				Size = UDim2.fromOffset(19, 19), ZIndex = 4, Parent = keybindBtn,
+			})
+			local captureLabel = create("TextLabel", {
+				BackgroundTransparency = 1, Text = "...", FontFace = FONT_TITLE,
+				TextColor3 = Theme.Accent, TextSize = 11, TextTransparency = 1,
+				TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 28, 0.5, 0), Size = UDim2.fromOffset(24, 18),
+				ZIndex = 4, Parent = keybindBtn,
+			})
+			local keyLabel = create("TextLabel", {
+				BackgroundTransparency = 1, Text = formatKeyCode(keyCode), FontFace = FONT_TITLE,
+				TextColor3 = keyCode and Theme.Accent or Theme.SubText, TextSize = 11,
+				TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -4, 0.5, 0), Size = UDim2.fromOffset(48, 18),
+				TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4, Parent = keybindBtn,
+			})
+
+			local api_obj = {}
+			local function refreshKeybindVisual()
+				keyLabel.Text = formatKeyCode(keyCode)
+				keyLabel.TextColor3 = keyCode and Theme.Accent or Theme.SubText
+			end
+			local function stopCapture(selectedKey, fireCallback)
+				if captureConnection then
+					captureConnection:Disconnect()
+					captureConnection = nil
+				end
+				listening = false
+				if kcfg.OnCaptureChanged then task.spawn(kcfg.OnCaptureChanged, false) end
+				local changed = selectedKey ~= false
+				if changed then keyCode = selectedKey end
+				refreshKeybindVisual()
+				captureLabel.TextTransparency = 1
+				tween(keyImage, TI, { Position = UDim2.new(0, 4, 0.5, 0), ImageColor3 = Theme.SubText })
+				tween(keybindBtn, TI, { BackgroundTransparency = 1 })
+				if changed and fireCallback ~= false and kcfg.KeybindCallback then
+					task.spawn(kcfg.KeybindCallback, keyCode)
+				end
+			end
+			local function beginCapture()
+				if listening then
+					stopCapture(false, false)
+					return
+				end
+				listening = true
+				if kcfg.OnCaptureChanged then task.spawn(kcfg.OnCaptureChanged, true) end
+				keyLabel.Text = ""
+				captureLabel.Text = "..."
+				captureLabel.TextTransparency = 0
+				tween(keyImage, TI, { Position = UDim2.new(0, -2, 0.5, 0), ImageColor3 = Theme.Accent })
+				tween(keybindBtn, TI, { BackgroundTransparency = 0.35 })
+				captureConnection = UserInputService.InputBegan:Connect(function(input)
+					if not listening or input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+					if input.KeyCode == Enum.KeyCode.Escape then
+						stopCapture(false, false)
+					elseif input.KeyCode ~= Enum.KeyCode.Unknown then
+						stopCapture(input.KeyCode, true)
+					end
+				end)
+			end
+
+			function api_obj:SetKeybind(v)
+				if listening then stopCapture(false, false) end
+				keyCode = normalizeKeyCode(v)
+				refreshKeybindVisual()
+				if kcfg.KeybindCallback then task.spawn(kcfg.KeybindCallback, keyCode) end
+			end
+			function api_obj:GetKeybind() return keyCode end
+			function api_obj:ClearKeybind() api_obj:SetKeybind(nil) end
+
+			local inputConnection = UserInputService.InputBegan:Connect(function(input, gameProcessedEvent)
+				if gameProcessedEvent or listening or not keyCode then return end
+				if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == keyCode then
+					if kcfg.Callback then task.spawn(kcfg.Callback, keyCode) end
+				end
+			end)
+			row.AncestryChanged:Connect(function(_, parent)
+				if not parent then
+					inputConnection:Disconnect()
+					if captureConnection then captureConnection:Disconnect() end
+				end
+			end)
+			keybindBtn.MouseEnter:Connect(function()
+				if not listening then tween(keybindBtn, TI, { BackgroundTransparency = 0.5 }) end
+			end)
+			keybindBtn.MouseLeave:Connect(function()
+				if not listening then tween(keybindBtn, TI, { BackgroundTransparency = 1 }) end
+			end)
+			keybindBtn.Activated:Connect(beginCapture)
+			api_obj.Instance = row
+			return api_obj
+		end
+
 		function api:CreateToggle(tocfg)
 			tocfg = tocfg or {}
 			local state = tocfg.Default or false
-			local function normalizeKeyCode(value)
-				if typeof(value) == "EnumItem" and value.EnumType == Enum.KeyCode and value ~= Enum.KeyCode.Unknown then
-					return value
-				end
-				if type(value) == "string" and value ~= "" then
-					local ok, result = pcall(function() return Enum.KeyCode[value] end)
-					if ok and result and result ~= Enum.KeyCode.Unknown then return result end
-				end
-				return nil
-			end
-			local function formatKeyCode(value)
-				if not value then return "_" end
-				local aliases = {
-					LeftControl = "LCTRL", RightControl = "RCTRL",
-					LeftShift = "LSHIFT", RightShift = "RSHIFT",
-					LeftAlt = "LALT", RightAlt = "RALT",
-					Backspace = "BACK", Return = "ENTER",
-				}
-				return aliases[value.Name] or string.upper(value.Name)
-			end
-
 			local keyCode = normalizeKeyCode(tocfg.Keybind or tocfg.DefaultKeybind or tocfg.Bind)
 			local listening = false
 			local captureConnection
@@ -405,7 +581,6 @@ local function attachElements(api, page)
 			})
 			corner(knob, 8)
 
-			-- Keybind control: the keyboard slides left while waiting for a key.
 			local keybindZone = create("Frame", {
 				Name = "Keybind", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5),
 				Position = UDim2.new(1, -56, 0.5, 0), Size = UDim2.fromOffset(84, 26),
@@ -443,13 +618,14 @@ local function attachElements(api, page)
 				keyLabel.Text = formatKeyCode(keyCode)
 				keyLabel.TextColor3 = keyCode and Theme.Accent or Theme.SubText
 			end
-			local function stopCapture(selectedKey)
-				if captureConnection then
-					captureConnection:Disconnect()
-					captureConnection = nil
-				end
-				listening = false
-				if selectedKey ~= false then keyCode = selectedKey end
+				local function stopCapture(selectedKey)
+					if captureConnection then
+						captureConnection:Disconnect()
+						captureConnection = nil
+					end
+					listening = false
+					if tocfg.OnCaptureChanged then task.spawn(tocfg.OnCaptureChanged, false) end
+					if selectedKey ~= false then keyCode = selectedKey end
 				refreshKeybindVisual()
 				captureLabel.TextTransparency = 1
 				tween(keyImage, TI, { Position = UDim2.new(0, 2, 0.5, 0), ImageColor3 = Theme.SubText })
@@ -458,16 +634,17 @@ local function attachElements(api, page)
 					task.spawn(tocfg.KeybindCallback, keyCode)
 				end
 			end
-			local function beginCapture()
-				if listening then
-					stopCapture(false)
-					return
-				end
-				listening = true
-				keyLabel.Text = ""
-				captureLabel.Text = "..."
-				captureLabel.TextTransparency = 0
-				tween(keyImage, TI, { Position = UDim2.new(0, -4, 0.5, 0), ImageColor3 = Theme.Accent })
+				local function beginCapture()
+					if listening then
+						stopCapture(false)
+						return
+					end
+					listening = true
+					if tocfg.OnCaptureChanged then task.spawn(tocfg.OnCaptureChanged, true) end
+					keyLabel.Text = ""
+					captureLabel.Text = "..."
+					captureLabel.TextTransparency = 0
+					tween(keyImage, TI, { Position = UDim2.new(0, -4, 0.5, 0), ImageColor3 = Theme.Accent })
 				tween(keybindBtn, TI, { BackgroundTransparency = 0.35 })
 				captureConnection = UserInputService.InputBegan:Connect(function(input)
 					if not listening or input.UserInputType ~= Enum.UserInputType.Keyboard then return end
@@ -487,6 +664,7 @@ local function attachElements(api, page)
 			end
 			function api_obj:Get() return state end
 			function api_obj:SetKeybind(v)
+				if listening then stopCapture(false) end
 				keyCode = normalizeKeyCode(v)
 				refreshKeybindVisual()
 				if tocfg.KeybindCallback then task.spawn(tocfg.KeybindCallback, keyCode) end
@@ -876,16 +1054,14 @@ local function attachElements(api, page)
 	end
 end
 
-----------------------------------------------------------------------
--- Window & Floating Toggle Button
-----------------------------------------------------------------------
 function Library:CreateWindow(cfg)
 	cfg = cfg or {}
+	if cfg.Theme then setTheme(cfg.Theme) end
 	if cfg.Accent then Theme.Accent = cfg.Accent end
+	if cfg.Background then setThemeColor("Background", cfg.Background) end
 
 	local Window = { Tabs = {}, _current = nil }
 
-	-- Main Window Frame
 	local BG = create("CanvasGroup", {
 		Name = "Window",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -900,7 +1076,6 @@ function Library:CreateWindow(cfg)
 	stroke(BG, Theme.Stroke, 0.5)
 	addShadow(BG, 20, 0.5)
 
-	-- Floating Toggle Button
 	local ToggleBtn = create("TextButton", {
 		Name = "GrossHubToggle",
 		BackgroundColor3 = Theme.Secondary,
@@ -928,16 +1103,25 @@ function Library:CreateWindow(cfg)
 	makeDraggable(ToggleBtn, ToggleBtn)
 
 	local isOpen = true
-	local function toggleHub()
-		isOpen = not isOpen
+	local libraryKeyCode = normalizeKeyCode(cfg.LibraryKeybind or cfg.ToggleKeybind or cfg.OpenKeybind) or Enum.KeyCode.RightShift
+	local function setHubOpen(value)
+		value = value == true
+		if isOpen == value then return end
+		isOpen = value
 		BG.Visible = isOpen
 		tween(ToggleBtn, TI, { BackgroundColor3 = isOpen and Theme.Accent or Theme.Secondary })
 		tween(toggleLogo, TI, { ImageColor3 = isOpen and Theme.Text or Color3.new(1,1,1) })
 	end
+	local function toggleHub() setHubOpen(not isOpen) end
 
 	ToggleBtn.Activated:Connect(toggleHub)
+	local libraryKeyConnection = UserInputService.InputBegan:Connect(function(input, gameProcessedEvent)
+		if gameProcessedEvent or not libraryKeyCode or Window._capturingKeybind then return end
+		if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == libraryKeyCode then
+			toggleHub()
+		end
+	end)
 
-	-- Top bar
 	local TopBar = create("Frame", {
 		Name = "TopBar",
 		BackgroundColor3 = Theme.Secondary,
@@ -1000,14 +1184,12 @@ function Library:CreateWindow(cfg)
 		Library:Notify({ Title = "Discord", Content = msg, Duration = 3 })
 	end)
 
-	-- Body
 	local Body = create("Frame", {
 		Name = "Body", BackgroundTransparency = 1,
 		Position = UDim2.new(0, 0, 0, 45), Size = UDim2.new(1, 0, 1, -45),
 		Parent = BG,
 	})
 
-	-- Tab list (left)
 	local TabList = create("ScrollingFrame", {
 		Name = "TabList", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.2,
 		BorderSizePixel = 0, Size = UDim2.new(0, 140, 1, 0),
@@ -1019,7 +1201,6 @@ function Library:CreateWindow(cfg)
 		create("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
 	})
 
-	-- Content (right)
 	local Content = create("Frame", {
 		Name = "Content", BackgroundTransparency = 1,
 		Position = UDim2.new(0, 141, 0, 0), Size = UDim2.new(1, -141, 1, 0),
@@ -1035,6 +1216,7 @@ function Library:CreateWindow(cfg)
 	makeDraggable(BG, TopBar)
 
 	CloseBtn.Activated:Connect(function()
+		if libraryKeyConnection then libraryKeyConnection:Disconnect() end
 		tween(BG, TI, { GroupTransparency = 1, Size = UDim2.fromOffset(BG.AbsoluteSize.X, 0) })
 		task.wait(0.18)
 		ScreenGui:Destroy()
@@ -1046,6 +1228,27 @@ function Library:CreateWindow(cfg)
 		Body.Visible = not minimized
 		tween(BG, TI, { Size = UDim2.fromOffset(532, minimized and 45 or 410) })
 	end)
+
+	function Window:SetTheme(name)
+		local selectedName = setTheme(name)
+		if self._themeDropdown then self._themeDropdown:Set(selectedName) end
+		if self._settingsBackground then self._settingsBackground:Set(Theme.Background) end
+		return selectedName
+	end
+	function Window:GetTheme() return activeThemeName end
+	function Window:SetBackgroundColor(color)
+		setThemeColor("Background", color)
+		if self._settingsBackground then self._settingsBackground:Set(Theme.Background) end
+	end
+	function Window:GetBackgroundColor() return Theme.Background end
+	function Window:SetLibraryKeybind(value)
+		if self._libraryKeybind then
+			self._libraryKeybind:SetKeybind(value)
+		else
+			libraryKeyCode = normalizeKeyCode(value)
+		end
+	end
+	function Window:GetLibraryKeybind() return libraryKeyCode end
 
 	function Window:CreateTab(tcfg)
 		tcfg = tcfg or {}
@@ -1059,7 +1262,6 @@ function Library:CreateWindow(cfg)
 			Size = UDim2.new(1, 0, 1, 0), Visible = false, Parent = Content,
 		})
 
-		-- Sub-tab navigation bar (horizontal at top)
 		local subNav = create("ScrollingFrame", {
 			Name = "SubNav", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.5,
 			BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 32),
@@ -1070,7 +1272,6 @@ function Library:CreateWindow(cfg)
 		})
 		stroke(subNav, Theme.Stroke, STROKE_T, 1)
 
-		-- Main content area (under subNav or full page)
 		local mainScroll = create("ScrollingFrame", {
 			Name = "MainScroll", BackgroundTransparency = 1,
 			Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, 0, 1, 0),
@@ -1123,7 +1324,6 @@ function Library:CreateWindow(cfg)
 		table.insert(Window.Tabs, Tab)
 		if #Window.Tabs == 1 then select() end
 
-		-- Attach standard elements to the main tab page
 		attachElements(Tab, mainScroll)
 
 		function Tab:CreateSubTab(stcfg)
@@ -1169,7 +1369,7 @@ function Library:CreateWindow(cfg)
 					cur._line.Visible = false
 					tween(cur._btn, TI, { TextColor3 = Theme.SubText })
 				end
-				-- Hide main scroll if sub-tabs exist
+				
 				mainScroll.Visible = false
 				Tab._currentSub = SubTab
 				subPage.Visible = true
@@ -1188,6 +1388,28 @@ function Library:CreateWindow(cfg)
 
 		return Tab
 	end
+
+	local SettingsTab = Window:CreateTab({ Name = "Settings", Icon = "gear" })
+	SettingsTab:CreateLabel("Configure o visual e o atalho global da biblioteca.")
+	Window._themeDropdown = SettingsTab:CreateDropdown({
+		Name = "Theme",
+		Options = { "Default", "Purple", "Red", "Green" },
+		Default = activeThemeName,
+		Callback = function(name) Window:SetTheme(name) end,
+	})
+	local backgroundPicker = SettingsTab:CreateColorPicker({
+		Name = "Background",
+		Default = Theme.Background,
+		Callback = function(color) setThemeColor("Background", color) end,
+	})
+	Window._settingsBackground = backgroundPicker
+	Window._libraryKeybind = SettingsTab:CreateKeybind({
+		Name = "Library Keybind",
+		Keybind = libraryKeyCode,
+		KeybindCallback = function(key) libraryKeyCode = key end,
+		OnCaptureChanged = function(value) Window._capturingKeybind = value end,
+	})
+	Window._settingsTab = SettingsTab
 
 	Window.Instance = BG
 	return Window
